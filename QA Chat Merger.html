@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QA Chat Merger</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f5f4f8;--card:#fff;--tx:#1b1b2f;--mu:#667;--bd:#e3e1ea;--gold:#a67c00;--row:#efe4cc;--grn:#1f7a4f;--drop:#e4efe8;--in:#f3f2f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14141c;--card:#1e1e29;--tx:#ececf4;--mu:#9a9ab0;--bd:#33334a;--row:#2b2618;--drop:#1b2b23;--in:#272735}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14141c;--card:#1e1e29;--tx:#ececf4;--mu:#9a9ab0;--bd:#33334a;--row:#2b2618;--drop:#1b2b23;--in:#272735}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Noto Sans Thai",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.badge{background:var(--deep);color:#fff;font-size:12px;padding:2px 12px;border-radius:99px}
+.sub{color:var(--mu);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+select,input,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--tx);font:inherit}
+textarea{resize:vertical;min-height:60px}
+#drop{margin-top:14px;border:1.5px dashed var(--deep);background:var(--drop);border-radius:10px;padding:22px;text-align:center;cursor:pointer}
+#drop.over{outline:3px solid var(--deep)}
+#drop b{display:block;margin-bottom:4px}
+#drop small{color:var(--mu);display:block}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;border:1px solid var(--bd);border-radius:99px;padding:2px 10px;background:var(--in)}
+.chip.skip{color:#c0392b}
+.stats{display:flex;flex-wrap:wrap;gap:28px}
+.stats div{font-size:12px;color:var(--mu)}.stats b{display:block;font-size:22px;color:var(--tx)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:860px;text-align:center}
+th{background:var(--hd);color:var(--tx);padding:8px 6px;font-size:12px;line-height:1.3}
+th span{display:block;font-weight:400;opacity:.9}
+td{padding:10px 6px;border-bottom:1px solid var(--bd)}
+tbody tr:nth-child(odd),tr.tot{background:var(--row)}
+tr.tot td{font-weight:700}
+td.nm{font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--tx);cursor:pointer}
+button.pri{background:var(--deep);border-color:var(--deep);color:#fff}
+body{--deep:#a67c00;--row:color-mix(in srgb,var(--deep) 14%,var(--card));--drop:color-mix(in srgb,var(--deep) 14%,var(--card));--hd:color-mix(in srgb,var(--deep) 30%,var(--card))}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px;color:var(--tx)}.chk input{width:auto}
+.hint{color:var(--mu);font-size:12px;margin:6px 0 0}
+.empty{color:var(--mu);padding:14px 0}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tgc{border:1px solid var(--bd);border-radius:10px;padding:12px}
+.tgc.on{border-color:var(--deep);background:color-mix(in srgb,var(--deep) 12%,var(--card))}
+.tgc.sum{border-style:dashed}
+.tgc h3{font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.tgc h3 i{width:10px;height:10px;border-radius:50%;background:var(--deep)}
+.tgr{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;word-break:break-all}
+.tgr button{padding:4px 10px;font-size:12px;flex:none;color:var(--deep)}
+</style></head><body><main>
+<h1>QA Chat Merger <span class="badge" id="bd">SPIN</span></h1>
+<p class="sub">รวมไฟล์ AI Reach + QIABOT + Miduoke เป็นตาราง 10 หัวข้อ เรียงจากแชทมากไปน้อย พร้อมคัดลอกไปวางลงชีต</p>
+<section class="card">
+ <div class="grid">
+  <div><label for="site">เว็บไซต์</label><select id="site"></select></div>
+  <div><label for="dt">วันที่ของข้อมูล</label><input type="date" id="dt"></div>
+  <div><label for="al">ชื่อที่ถือเป็นคนเดียวกัน (บรรทัดละ 1 คู่ เช่น JOY=ENJOY)</label><textarea id="al"></textarea></div>
+  <div><label>ตัวเลือก</label>
+   <div class="chk"><input type="checkbox" id="aiOnly"><span>ใช้ “เวลาเฉลี่ยในการตอบ” จาก AI Reach อย่างเดียว</span></div>
+   <p class="hint">ค่านี้ในไฟล์ AI Reach กับ Miduoke เป็นคนละตัวชี้วัด หากรวมกันค่าอาจเพี้ยน</p></div>
+ </div>
+ <div id="drop" tabindex="0"><b>ลากไฟล์มาวาง หรือกดเพื่อเลือก</b>
+  <small>ใส่หลายไฟล์พร้อมกันได้ (.xlsx / .xls / .csv) ระบบแยกรูปแบบไฟล์ให้เอง</small>
+  <small>ทุกเว็บเป็นไฟล์จาก AI Reach ยกเว้น 69TH ซึ่งเป็นไฟล์จาก Miduoke · ไฟล์ของเว็บอื่นที่ปนมาจะถูกข้ามอัตโนมัติ (ดูจากชื่อไฟล์และชื่อแอดมิน)</small></div>
+ <input type="file" id="fi" multiple accept=".xlsx,.xls,.csv" hidden>
+ <div class="files" id="fl"></div>
+ <div class="bar"><button id="clr">ล้างไฟล์ทั้งหมด</button></div>
+</section>
+<section class="card"><h2 id="st">สรุปข้อมูล</h2><div class="stats" id="stats"></div></section>
+<section class="card"><h2>ตารางสรุป</h2><div class="tw" id="tb"></div>
+ <div class="bar"><button class="pri" id="c1">คัดลอกตาราง (ไม่รวมหัว)</button><button id="c2">คัดลอกพร้อมหัวและแถวรวม</button></div></section>
+<section class="card"><h2>สุ่มตรวจ</h2>
+ <div class="grid">
+  <div><label>รายชื่อ WFH คิดอัตราสูง ชื่ออื่นคิดอัตราต่ำ และเรียงตามจำนวนแชทจากมากไปน้อย</label></div>
+  
+  <div class="grid"><div><label for="hp">อัตราสุ่มตรวจ WFH (%)</label><input type="number" id="hp" min="0" max="100" value="80"></div><div><label for="lp">ชื่ออื่น (%)</label><input type="number" id="lp" min="0" max="100" value="40"></div><div><label for="sr">แถวแรกที่จะวางในชีต (ใส่หรือไม่ใส่ก็ได้)</label><input type="number" id="sr" min="1" placeholder="เช่น 1932"></div><div class="chk"><input type="checkbox" id="fm" checked><span>ตอนคัดลอก ช่องสุ่มตรวจเป็นสูตร</span></div>
+  </div>
+ </div>
+ <div class="tw" id="sp" style="margin-top:12px"></div>
+ <div class="bar"><button class="pri" id="c3">คัดลอกตารางสุ่มตรวจ</button></div></section>
+<section class="card"><h2>ชื่อไฟล์รูปสำหรับ Telegram</h2><p class="hint" style="margin:0 0 12px">ทุกเว็บมี 2 รูป คือรูปข้อมูลแชทและรูปตรวจแชท ส่วนรูปสรุปรวมส่งครั้งเดียวตอนท้าย กรอบที่เน้นสีคือเว็บที่กำลังเลือกอยู่ วันที่ในชื่อไฟล์เปลี่ยนตามวันที่ที่เลือก</p><div class="tg" id="tg"></div></section>
+</main>
+<script>
+const SITES={SPIN:{l:'SPIN / WASPSPIN',h:/spin/,c:['SPIN'],k:'#8a5a3a'},'69TH':{l:'69TH',h:/(?<!aura)69/,c:['69TH'],k:'#b08900'},WIN:{l:'WIN / WASPWIN',h:/win/,c:['WIN'],k:'#c24a7c'},AURA88:{l:'AURA88',h:/aura88/,c:['AURA88'],k:'#2f8a4a'},AURA69:{l:'AURA69',h:/aura69/,c:['AURA69'],k:'#2f7fb8'},WASP:{l:'WASP / WASPBET',h:/wasp(?!spin|win)/,c:['WASP','WASPBET'],k:'#7b4fb8'}};
+const $=s=>document.querySelector(s);
+let parsed=[],tsvA='',tsvB='',tsvC='';
+const ld=k=>{try{return localStorage.getItem(k)}catch(e){return null}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+$('#site').innerHTML=Object.entries(SITES).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
+const y=new Date(Date.now()-864e5);$('#dt').value=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+function loadSite(){const s=$('#site').value;$('#bd').textContent=s;document.body.style.setProperty('--deep',SITES[s].k);
+ $('#al').value=ld('al_'+s)??(s==='WIN'?'JOY=ENJOY':'');$('#hp').value=ld('hp_'+s)??80;$('#lp').value=ld('lp_'+s)??40}
+function secs(v){if(v==null||v==='')return 0;if(typeof v==='number')return v<1?v*86400:v;v=String(v).trim();let m;
+ if(m=v.match(/^(\d+):(\d+):(\d+)/))return+m[1]*3600+ +m[2]*60+ +m[3];
+ if(m=v.match(/^(\d+)小时(\d+)分(\d+)秒/))return+m[1]*3600+ +m[2]*60+ +m[3];
+ if(m=v.match(/^([\d.]+)\s*秒/))return parseFloat(m[1]);
+ let t=0,f=0;v.replace(/(\d+)\s*([hms])/g,(_,n,u)=>{f=1;t+=n*(u=='h'?3600:u=='m'?60:1)});return f?t:0}
+const cnt=v=>typeof v==='number'?v:((String(v??'').match(/^\s*(\d+)/)||[0,0])[1]|0);
+function classify(a){const h=a[0].join('|'),n=a[0].length;
+ if(/Dialogs/i.test(h))return'AI Reach';if(n>=12)return'QIABOT';if(/会话数|站点/.test(h)&&n>=11)return'Miduoke:cn';if(n>=9)return'Miduoke:th';if(n>=6&&n<=8)return'Miduoke:rt';return null}
+function extract(p,a){const out=[],h=a[0].map(x=>String(x).trim());
+ let X;
+ if(p==='AI Reach'){const f=r=>h.findIndex(x=>r.test(x));
+  const c={n:f(/^Agent$/i),d:f(/^Dialogs$/i),m:f(/^Messages$/i),f:f(/^(average first response after transfer|avg first response)$/i),a:f(/^(average resolution after transfer|avg resolution)$/i),r:f(/^Total Ratings$/i),g:f(/^Good/i),b:f(/^Bad/i)};
+  X=r=>({n:r[c.n],d:cnt(r[c.d]),m:cnt(r[c.m]),f:secs(r[c.f]),a:secs(r[c.a]),r:cnt(r[c.r]),g:cnt(r[c.g]),b:cnt(r[c.b])})}
+ else if(p==='QIABOT')X=r=>({n:r[0],d:cnt(r[2]),m:cnt(r[7]),f:secs(r[10]),a:secs(r[11]),r:0,g:0,b:0});
+ else if(p==='Miduoke:cn')X=r=>({n:r[0],s:r[1],d:cnt(r[2]),m:cnt(r[3]),f:secs(r[5]),a:secs(r[6]),r:cnt(r[7]),g:cnt(r[8]),b:cnt(r[10])});
+ else if(p==='Miduoke:rt')X=r=>({n:r[0],d:0,m:0,f:0,a:0,r:cnt(r[3]),g:cnt(r[4]),b:cnt(r[6])});
+ else X=r=>({n:r[0],d:cnt(r[1]),m:cnt(r[2]),f:secs(r[3]),a:secs(r[4]),r:cnt(r[5]),g:cnt(r[6]),b:cnt(r[8])});
+ for(const r of a.slice(1)){const n=String(r[0]??'').trim();if(!n||/^(total|รวม|合计|总计)/i.test(n))continue;out.push(X(r))}
+ return out}
+function compute(){
+ const site=$('#site').value,hint=SITES[site].h,codes=SITES[site].c,aliases={};
+ $('#al').value.split(/\n/).forEach(l=>{const [a,b]=l.split('=');if(a&&b)aliases[a.trim().toUpperCase()]=b.trim().toUpperCase()});
+ const aiOnly=$('#aiOnly').checked,M={},plat={'AI Reach':0,QIABOT:0,Miduoke:0},chips=[];
+ for(const f of parsed){const p=f.plat;let why='';
+  if(!p)why='ไม่รู้จักรูปแบบไฟล์';
+  
+  else if(Object.entries(SITES).some(([k,v])=>k!==site&&v.h.test(f.name.toLowerCase()))&&!hint.test(f.name.toLowerCase()))why='เป็นไฟล์ของเว็บอื่น';
+  const pl=p?p.split(':')[0]:'?';
+  if(why){chips.push(`<span class="chip skip">${esc(f.name)} · ข้าม: ${why}</span>`);continue}
+  chips.push(`<span class="chip">${esc(f.name)} · ${site==='69TH'?'Miduoke':'AI Reach'}${p==='Miduoke:rt'?' (ดึงเฉพาะเรท)':''}</span>`);
+  for(const r of extract(p,f.aoa)){let n=String(r.n).toUpperCase().trim();const m=n.match(/-(SPIN|69TH|WIN|AURA88|AURA69|WASPBET|WASP)$/);
+   const rs=SM[String(r.s??'').toUpperCase().trim()];if(rs&&rs!==site)continue;if(m){if(!rs&&!codes.includes(m[1]))continue;n=n.slice(0,m.index)}
+   n=aliases[n]||n;
+   const o=M[n]??=(M[n]={n,d:0,m:0,fw:0,fd:0,aw:0,ad:0,r:0,g:0,b:0});
+   o.d+=r.d;o.m+=r.m;o.r+=r.r;o.g+=r.g;o.b+=r.b;plat[pl]+=r.d;
+   if(r.f>0&&r.d>0){o.fw+=r.f*r.d;o.fd+=r.d}
+   if(r.a>0&&r.d>0&&(!aiOnly||pl==='AI Reach')){o.aw+=r.a*r.d;o.ad+=r.d}}}
+ $('#fl').innerHTML=chips.join('');
+ const R=Object.values(M).filter(o=>o.d>0||o.m>0).sort((a,b)=>b.d-a.d||a.n.localeCompare(b.n));
+ const T=R.reduce((t,o)=>{for(const k of['d','m','fw','fd','aw','ad','r','g','b'])t[k]+=o[k];return t},{d:0,m:0,fw:0,fd:0,aw:0,ad:0,r:0,g:0,b:0});
+ const dt=$('#dt').value.split('-').reverse().join('/');
+ $('#st').textContent=`สรุปข้อมูล ${site} · ${dt}`;renderTg();
+ $('#stats').innerHTML=[[R.length,'แอดมิน'],[T.d.toLocaleString(),'แชทรวม'],[T.d.toLocaleString(),site==='69TH'?'Miduoke':'AI Reach'],[chips.filter(c=>!c.includes('skip')).length,'ไฟล์ที่ใช้']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+ const hm=s=>{s=Math.round(s);return[s/3600|0,(s%3600)/60|0,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+ const pc=x=>(x*100).toFixed(2)+'%',div=(a,b)=>b?a/b:0;
+ const line=(o,i)=>[i===0?dt:'',o.n,o.d,o.m,hm(div(o.fw,o.fd)),hm(div(o.aw,o.ad)),`${o.r}/${pc(div(o.r,o.d))}`,`${o.g}/${pc(div(o.g,o.r))}`,`${Math.max(0,o.r-o.g-o.b)}/${pc(div(Math.max(0,o.r-o.g-o.b),o.r))}`,`${o.b}/${pc(div(o.b,o.r))}`];
+ const L=R.map(line),tl=line({...T,n:'รวม'},1);
+ const H=[['日期','วันที่'],['客服','แอดมิน'],['总对话','แชททั้งหมด'],['总消息数','ข้อความทั้งหมด'],['平均客服首次响应时长','ตอบครั้งแรกเฉลี่ย'],['平均响应时长','เวลาเฉลี่ยในการตอบ'],['评价数/率','ประเมิน/อัตรา'],['好评数/率','เรทดี/อัตรา'],['中评数/率','เรทกลาง/อัตรา'],['差评数/率','เรทแย่/อัตรา']];
+ $('#tb').innerHTML=R.length?`<table><thead><tr>${H.map(([z,t])=>`<th>${z}<span>${t}</span></th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr>${r.map((c,j)=>`<td${j==1?' class="nm"':''}>${c}</td>`).join('')}</tr>`).join('')}<tr class="tot">${tl.map(c=>`<td>${c}</td>`).join('')}</tr></tbody></table>`:'<div class="empty">ยังไม่มีข้อมูล ลากไฟล์มาวางด้านบนได้เลย</div>';
+ tsvA=L.map(r=>r.join('\t')).join('\n');tsvB=H.map(h=>h[1]).join('\t')+'\n'+tsvA+'\n'+tl.join('\t');
+ // sampling
+ const hp=+$('#hp').value||0,lp=+$('#lp').value||0,hs=new Set(WFH.map(n=>aliases[n]||n));
+ const S=R.map(o=>{const p=hs.has(o.n)?hp:lp;return{n:o.n,d:o.d,p,c:Math.round(o.d*p/100)}});
+ const st=S.reduce((a,o)=>a+o.c,0);
+ $('#sp').innerHTML=S.length?`<table style="min-width:420px"><thead><tr><th>Name<span>姓名</span></th><th>ตอบแชท<span>回复聊天数</span></th><th>สุ่มตรวจ<span>抽查</span></th></tr></thead><tbody>${S.map(o=>`<tr><td class="nm">${o.n}</td><td>${o.d}</td><td>${o.c} <small>(${o.p}%)</small></td></tr>`).join('')}<tr class="tot"><td>${S.length}</td><td>${S.reduce((a,o)=>a+o.d,0)}</td><td>${st}</td></tr></tbody></table>`:'<div class="empty">ยังไม่มีข้อมูล</div>';
+ tsvC=S.map((o,i)=>`${o.n}\t${o.d}\t${$('#fm').checked?fx(o.p,i):o.c}`).join('\n')}
+function fx(p,i){const r=+$('#sr').value,ref=r>0?'B'+(r+i):'INDIRECT("B"&ROW())';return `=IF(${ref}="","",ROUND(${ref}*${p}%,0))`}
+const SM={WASPBET:'WASP',WASP:'WASP',WASPWIN:'WIN',WIN:'WIN',WASPSPIN:'SPIN',SPIN:'SPIN',AURA88:'AURA88',AURA69:'AURA69','69TH':'69TH'};
+const WFH=['GLEND','AUGUST','BENZ','GLOY','MINNIE','MIK','TANWA','MEDAI','JOY','ENJOY','KATAI','SHAWN','SEAN','NEW','APIRL','APRIL','MAINER','BIG','EIW','KRANA','PIANGDAO','WAN','MILK','MOS','XIN'];
+const ORD=['WASP','AURA69','AURA88','69TH','WIN','SPIN'];
+function renderTg(){const d=$('#dt').value.split('-').reverse().join('.'),cur=$('#site').value;
+ const row=(t,c)=>`<div class="tgr"><span>${esc(t)}</span><button data-c="${esc(c??t)}">คัดลอก</button></div>`;
+ $('#tg').innerHTML=ORD.map(s=>`<div class="tgc${s===cur?' on':''}" style="--deep:${SITES[s].k}"><h3><i></i>${s}</h3>${row(s+' '+d)}${row('CS 管理员聊天检 '+s+'查')}${row('ข้อความใต้รูป: '+s,s)}</div>`).join('')+`<div class="tgc sum"><h3>สรุปรวม (ส่งท้ายสุด)</h3>${row(ORD.join('+'))}${row('ข้อความใต้รูป: '+d,d)}</div>`}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function add(list){for(const f of list){try{let wb;
+  if(/\.csv$/i.test(f.name))wb=XLSX.read((await f.text()).replace(/^\uFEFF/,''),{type:'string'});
+  else wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+  const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  parsed.push({name:f.name,aoa:a,plat:a.length?classify(a):null})}catch(e){parsed.push({name:f.name,aoa:[[]],plat:null})}}
+ compute()}
+function copy(t,b){const done=()=>{const o=b.textContent;b.textContent='คัดลอกแล้ว';setTimeout(()=>b.textContent=o,1400)};
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>fb());else fb();
+ function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}}
+const dz=$('#drop');
+dz.onclick=()=>$('#fi').click();dz.onkeydown=e=>{if(e.key==='Enter')$('#fi').click()};
+$('#fi').onchange=e=>{add([...e.target.files]);e.target.value=''};
+['dragenter','dragover'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>add([...e.dataTransfer.files]));
+$('#clr').onclick=()=>{parsed=[];compute()};
+$('#tg').onclick=e=>{const b=e.target.closest('button');if(b)copy(b.dataset.c,b)};
+$('#c1').onclick=e=>copy(tsvA,e.target);$('#c2').onclick=e=>copy(tsvB,e.target);$('#c3').onclick=e=>copy(tsvC,e.target);
+$('#site').onchange=()=>{loadSite();compute()};
+['dt','aiOnly','fm'].forEach(i=>$('#'+i).onchange=compute);$('#sr').oninput=compute;
+['al','hp','lp'].forEach(i=>$('#'+i).oninput=()=>{sv(i+'_'+$('#site').value,$('#'+i).value);compute()});
+loadSite();compute();
+</script></body></html>
